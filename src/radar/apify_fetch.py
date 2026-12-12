@@ -1,13 +1,15 @@
 """Fetch feed pages through Apify's official Cheerio Scraper.
 
-Deliberate settings: robots.txt is respected on Apify's side too, no proxy is used (proxies
-exist to get round blocks), and requests are slow and capped.
+Deliberate settings: robots.txt is respected on Apify's side too, and requests are slow and
+capped. The scraper will not start without a proxy, so Apify's standard one is used, without
+rotating addresses. A site that blocks us is reported, not worked around.
 """
 
 from dataclasses import dataclass
 from datetime import timedelta
 
 from apify_client import ApifyClient
+from apify_client.errors import ApifyApiError
 
 ACTOR = "apify/cheerio-scraper"
 FEED_TYPES = ["application/rss+xml", "application/atom+xml", "application/xml", "text/xml"]
@@ -33,7 +35,8 @@ def build_input(urls: list[str]) -> dict:
     return {
         "startUrls": [{"url": url} for url in urls],
         "pageFunction": RETURN_RAW_BODY,
-        "proxyConfiguration": {"useApifyProxy": False},
+        "proxyConfiguration": {"useApifyProxy": True},
+        "proxyRotation": "UNTIL_FAILURE",
         "respectRobotsTxtFile": True,
         "additionalMimeTypes": FEED_TYPES,
         "maxConcurrency": 3,
@@ -45,12 +48,16 @@ def build_input(urls: list[str]) -> dict:
 
 def fetch(urls: list[str], token: str) -> FetchResult:
     client = ApifyClient(token)
-    run = client.actor(ACTOR).call(
-        run_input=build_input(urls),
-        memory_mbytes=1024,
-        run_timeout=timedelta(minutes=15),
-        logger=None,
-    )
+    try:
+        run = client.actor(ACTOR).call(
+            run_input=build_input(urls),
+            memory_mbytes=1024,
+            force_permission_level="LIMITED_PERMISSIONS",  # never full access to the account
+            run_timeout=timedelta(minutes=15),
+            logger=None,
+        )
+    except ApifyApiError as error:
+        raise ApifyError(f"Apify refused the run: {error}") from error
     if run is None or run.status != "SUCCEEDED":
         raise ApifyError(f"Apify run did not succeed (status: {run.status if run else 'none'})")
     pages = {

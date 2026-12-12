@@ -40,4 +40,7 @@ def main() -> None:
     ingest_parser.add_argument("--days", type=int, default=7)
     ingest_parser.set_defaults(run=run_ingest)
     args = parser.parse_args()
-    args.run(args)
+    try:
+        args.run(args)
+    except apify_fetch.ApifyError as error:
+        raise SystemExit(str(error)) from error

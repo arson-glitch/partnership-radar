@@ -5,10 +5,10 @@ feeds:
   - {id: mmscene, name: MMSCENE, url: "https://www.malemodelscene.net/feed/", max_pages: 6}
   - {id: daily-front-row, name: Daily Front Row, url: "https://fashionweekdaily.com/feed/", max_pages: 8}
   - {id: grazia, name: Grazia, url: "https://graziamagazine.com/feed/", max_pages: 15}
-  - {id: luxuo, name: Luxuo, url: "https://www.luxuo.com/feed", max_pages: 10}
+  - {id: luxuo, name: Luxuo, url: "https://www.luxuo.com/feed", max_pages: 14}
   - {id: theindustry-beauty, name: TheIndustry.beauty, url: "https://theindustry.beauty/feed/", max_pages: 10}
   - {id: theindustry-fashion, name: TheIndustry.fashion, url: "https://theindustry.fashion/feed/", max_pages: 12}
-  - {id: retail-gazette, name: Retail Gazette, url: "https://www.retailgazette.co.uk/feed/", max_pages: 12}
+  - {id: retail-gazette, name: Retail Gazette, url: "https://www.retailgazette.co.uk/feed/", max_pages: 28}
   - {id: cosmetics-business, name: Cosmetics Business, url: "https://cosmeticsbusiness.com/rss", max_pages: 1}
   - {id: premium-beauty-news, name: Premium Beauty News, url: "https://www.premiumbeautynews.com/spip.php?page=backend&lang=en", max_pages: 1}
   - {id: sportspro, name: SportsPro, url: "https://www.sportspro.com/feed/", max_pages: 6}
