@@ -75,10 +75,10 @@ def test_blocked_sources_are_never_sent_to_apify():
     assert asked == []
 
 
-def test_apify_is_told_to_respect_robots_and_use_no_proxy():
+def test_apify_is_told_to_respect_robots_and_not_rotate_addresses():
     settings = build_input(["https://example.com/feed/"])
     assert settings["respectRobotsTxtFile"] is True
-    assert settings["proxyConfiguration"] == {"useApifyProxy": False}
+    assert settings["proxyRotation"] == "UNTIL_FAILURE"
 
 
 def test_helpers():
