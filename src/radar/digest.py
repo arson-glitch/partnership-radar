@@ -1,0 +1,140 @@
+"""Merge repeated coverage, find prospecting signals, and write the digest.
+
+No model writes any of this text, so nothing can be invented at this stage.
+"""
+
+import sqlite3
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+
+from rapidfuzz import fuzz
+
+from radar.extract import normalise
+
+CATEGORIES = {
+    "beauty": "Beauty",
+    "fashion": "Fashion",
+    "watches_jewellery": "Watches and jewellery",
+    "sport": "Sport",
+    "other": "Other",
+}
+SIGNAL_DAYS = 28
+
+
+@dataclass
+class Deal:
+    brand: str
+    talent: str
+    type: str
+    category: str
+    stage: str
+    date: str  # date of the earliest article, not necessarily the signing date
+    agencies: set[str] = field(default_factory=set)
+    sources: dict[str, str] = field(default_factory=dict)  # link -> publisher
+
+
+def same_name(a: str, b: str) -> bool:
+    """True for 'Hyunjin' and "Stray Kids' Hyunjin", or 'Dior' and 'Dior Beauty'."""
+    return fuzz.token_set_ratio(normalise(a), normalise(b)) >= 92
+
+
+def load_deals(db: sqlite3.Connection, start: datetime, end: datetime) -> list[Deal]:
+    rows = db.execute(
+        "SELECT m.*, a.url, a.source_name, a.published_at FROM mentions m"
+        " JOIN articles a ON a.id = m.article_id WHERE m.rejected_because IS NULL"
+        " AND a.published_at >= ? AND a.published_at <= ? ORDER BY a.published_at, m.id",
+        (start.isoformat(), end.isoformat()),
+    ).fetchall()
+    deals: list[Deal] = []
+    for row in rows:
+        ending = row["stage"] == "ending"
+        deal = next(
+            (
+                d
+                for d in deals
+                if (d.stage == "ending") == ending
+                and same_name(d.brand, row["brand"])
+                and same_name(d.talent, row["talent"])
+            ),
+            None,
+        )
+        if deal is None:
+            deal = Deal(
+                *(row[k] for k in ("brand", "talent", "type", "category", "stage")),
+                date=row["published_at"][:10],
+            )
+            deals.append(deal)
+        elif row["stage"] == "new":
+            deal.stage = "new"
+        deal.sources[row["url"]] = row["source_name"]
+        if row["agency"]:
+            deal.agencies.add(row["agency"])
+    return deals
+
+
+def links(deals: list[Deal]) -> str:
+    sources = {url: name for deal in deals for url, name in deal.sources.items()}
+    return ", ".join(f"[{name}](<{url}>)" for url, name in sources.items())
+
+
+def find_signals(deals: list[Deal]) -> list[str]:
+    signals = [
+        f"**{d.brand} and {d.talent}** may be parting ways, which could leave an opening on "
+        f"both sides. {links([d])}"
+        for d in deals
+        if d.stage == "ending"
+    ]
+    active = [d for d in deals if d.stage != "ending"]
+    by_brand, by_talent, by_agency = defaultdict(list), defaultdict(list), defaultdict(list)
+    for d in active:
+        by_brand[normalise(d.brand)].append(d)
+        by_talent[normalise(d.talent)].append(d)
+        for agency in d.agencies:
+            by_agency[normalise(agency)].append((agency, d))
+    for group in by_brand.values():
+        if len(group) > 1:
+            names = ", ".join(d.talent for d in group)
+            signals.append(
+                f"**{group[0].brand}** is active with talent: {len(group)} partnerships in the "
+                f"press in {SIGNAL_DAYS} days ({names}). {links(group)}"
+            )
+    for group in by_talent.values():
+        if len(group) > 1:
+            names = ", ".join(d.brand for d in group)
+            signals.append(
+                f"**{group[0].talent}** is in demand: linked to {len(group)} brands in "
+                f"{SIGNAL_DAYS} days ({names}). {links(group)}"
+            )
+    for group in by_agency.values():
+        if len(group) > 1:
+            signals.append(
+                f"**{group[0][0]}** is credited on {len(group)} partnerships in {SIGNAL_DAYS} "
+                f"days. {links([d for _, d in group])}"
+            )
+    return signals
+
+
+def build(db: sqlite3.Connection, now: datetime, days: int = 7) -> str:
+    week = [d for d in load_deals(db, now - timedelta(days=days), now) if d.stage == "new"]
+    signals = find_signals(load_deals(db, now - timedelta(days=SIGNAL_DAYS), now))
+    out = [
+        f"# Partnership Radar: {days} days to {now:%d %B %Y}",
+        "**Draft for human review.** Dates are when the press reported it.",
+        "## Who's working with whom",
+    ]
+    for key, label in CATEGORIES.items():
+        group = [d for d in week if d.category == key]
+        if group:
+            out.append(f"### {label}")
+            out.append(
+                "\n".join(
+                    f"- **{d.brand} × {d.talent}** ({d.type}), {d.date}. {links([d])}"
+                    for d in group
+                )
+            )
+    if not week:
+        out.append("No new partnerships were found in this period.")
+    out.append("## Prospecting signals")
+    out.append("\n".join(f"- {s}" for s in signals) or "No signals in this period.")
+    return "\n\n".join(out) + "\n"

@@ -42,5 +42,7 @@ uv sync
 cp .env.example .env          # then paste your token into .env
 uv run radar check-sources    # re-check every source's robots.txt
 uv run radar ingest --days 28 # collect the last four weeks
+uv run radar extract          # read new articles with Claude (needs ANTHROPIC_API_KEY)
+uv run radar digest           # print this week's digest
 uv run pytest                 # run the tests
 ```

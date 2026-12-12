@@ -25,6 +25,33 @@ CREATE TABLE IF NOT EXISTS ingest_runs (
     oldest_item TEXT,
     apify_run_id TEXT
 );
+CREATE TABLE IF NOT EXISTS api_calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    called_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    step TEXT NOT NULL,
+    article_id TEXT NOT NULL,
+    model TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL,
+    output_tokens INTEGER NOT NULL,
+    cost_usd REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS extractions (
+    article_id TEXT PRIMARY KEY REFERENCES articles (id),
+    status TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS mentions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    article_id TEXT NOT NULL REFERENCES articles (id),
+    brand TEXT NOT NULL,
+    talent TEXT NOT NULL,
+    type TEXT NOT NULL,
+    category TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    agency TEXT,
+    evidence TEXT NOT NULL,
+    rejected_because TEXT
+);
 """
 
 
