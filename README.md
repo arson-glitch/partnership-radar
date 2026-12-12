@@ -1,0 +1,46 @@
+# Partnership Radar
+
+**Who is working with whom in luxury, beauty, fashion and sport, with a source behind every line.**
+
+Partnership Radar reads public press, finds announcements such as "Dior names a new global
+ambassador", turns them into structured records, and drafts a weekly digest in Notion for a person
+to approve.
+
+> An independent prototype by Seif Omara. It is not affiliated with, endorsed by, or built for any
+> company named in it.
+
+**Status: in development.** Results will be added here once the first real run and the evaluation
+are done.
+
+## Where the information comes from
+
+Only public news feeds and brand press rooms. Before a source is added, its `robots.txt` and its
+published terms are both checked. The decision and the reason for it are recorded in
+[SOURCES.md](SOURCES.md), including for the sources that were turned down.
+
+### A deliberate trade-off: narrower coverage, clean sourcing
+
+Coverage could have been broader by ignoring scraping rules. Google News search and trade titles
+such as WWD and Luxury Daily would have surfaced more announcements, and the scraping tools to
+collect them are easy to get. Their rules don't permit it, so they are not used here.
+
+In practice this means the radar will miss some announcements that only those outlets carried. For
+a company that uses this commercially, the right way to close that gap is a licence or a paid news
+API, not a workaround.
+
+## What it does not do
+
+- It does not read Instagram or any other social network.
+- It does not send anything. The digest is saved as a draft and waits for a person.
+
+## Running it
+
+You need [uv](https://docs.astral.sh/uv/) and an [Apify](https://console.apify.com) token.
+
+```bash
+uv sync
+cp .env.example .env          # then paste your token into .env
+uv run radar check-sources    # re-check every source's robots.txt
+uv run radar ingest --days 28 # collect the last four weeks
+uv run pytest                 # run the tests
+```
