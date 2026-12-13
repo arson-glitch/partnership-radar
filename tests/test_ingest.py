@@ -88,3 +88,11 @@ def test_helpers():
 
 def test_real_source_list_loads():
     assert len(load_feeds()) >= 10
+
+
+def test_a_page_that_fails_in_the_middle_is_reported():
+    feed = Feed("demo", "Demo Press", FEED.url, max_pages=3)
+    pages = {FEED.url: rss(NEW), f"{FEED.url}?paged=3": rss(OLD)}
+    (report,), _ = run(connect(":memory:"), pages, feeds=(feed,))
+    assert report.status == "partial"
+    assert "1 page(s) failed" in report.detail
