@@ -1,0 +1,302 @@
+{
+  "id": "partnershipRadar01",
+  "name": "Partnership Radar: weekly digest",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "every-monday",
+      "name": "Every Monday 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "run-now",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://radar:8000/ingest?days=14",
+        "options": {
+          "timeout": 1200000
+        }
+      },
+      "id": "collect-press-articles",
+      "name": "Collect press articles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "half",
+              "leftValue": "={{ $json.share_working }}",
+              "rightValue": 0.5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "enough-sources",
+      "name": "At least half the sources working?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://radar:8000/extract?max_usd=1",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "read-articles-with-claude",
+      "name": "Read articles with Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://radar:8000/publish?days=7",
+        "options": {
+          "timeout": 1200000
+        }
+      },
+      "id": "save-draft-digest-in-notion",
+      "name": "Save draft digest in Notion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a",
+              "name": "digest",
+              "value": "={{ $json.digest }}",
+              "type": "string"
+            },
+            {
+              "id": "b",
+              "name": "new_rows_in_notion",
+              "value": "={{ $json.partnerships.added }}",
+              "type": "number"
+            },
+            {
+              "id": "c",
+              "name": "articles_screened",
+              "value": "={{ $('Read articles with Claude').item.json.screened }}",
+              "type": "number"
+            },
+            {
+              "id": "d",
+              "name": "articles_failed",
+              "value": "={{ $('Read articles with Claude').item.json.failed }}",
+              "type": "number"
+            },
+            {
+              "id": "e",
+              "name": "claude_cost_usd",
+              "value": "={{ $('Read articles with Claude').item.json.claude_cost_usd }}",
+              "type": "number"
+            },
+            {
+              "id": "f",
+              "name": "source_problems",
+              "value": "={{ $('Collect press articles').item.json.problems }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "summary",
+      "name": "Summary of this run",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Stopped: only {{ $json.sources_working }} of {{ $json.sources }} sources worked, so a digest would be misleading. {{ $json.problems.join(' | ') }}"
+      },
+      "id": "stop",
+      "name": "Stop and say why",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        760,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## A person approves every digest\nThe digest is saved in Notion as a Draft. This workflow sends nothing to anyone.",
+        "width": 440,
+        "height": 160
+      },
+      "id": "Note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## What this does\nEvery Monday it collects public press, reads it with Claude, and saves a draft digest. If a step fails, the run turns red and shows the reason.",
+        "width": 560,
+        "height": 160
+      },
+      "id": "Note1",
+      "name": "Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -220
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 08:00": {
+      "main": [
+        [
+          {
+            "node": "Collect press articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Collect press articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect press articles": {
+      "main": [
+        [
+          {
+            "node": "At least half the sources working?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "At least half the sources working?": {
+      "main": [
+        [
+          {
+            "node": "Read articles with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and say why",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read articles with Claude": {
+      "main": [
+        [
+          {
+            "node": "Save draft digest in Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save draft digest in Notion": {
+      "main": [
+        [
+          {
+            "node": "Summary of this run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
