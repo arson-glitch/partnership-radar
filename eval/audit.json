@@ -1,0 +1,106 @@
+{
+  "checked_on": "2026-12-13",
+  "checked_by": "Seif",
+  "checks": [
+    {
+      "id": "250ce53cd9a1b17a",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "26666163b0f0387f",
+      "labels": "agree",
+      "date": "unclear"
+    },
+    {
+      "id": "eb3649be73c7895b",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "a38d55125c9d936e",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "9f4d729205101e3e",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "0045dba16a7445f6",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "974fd4017600a907",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "63a3754ba2c0b72e",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "b6b7ed5cde29b898",
+      "labels": "agree",
+      "date": "yes"
+    },
+    {
+      "id": "9880d4476c979b96",
+      "labels": "disagree",
+      "date": "no",
+      "reviewer_note": "this article doesnt publish a partnership",
+      "removed": [
+        {
+          "brand": "Adidas",
+          "talent": "Pharrell Williams",
+          "type": "collaboration",
+          "category": "fashion",
+          "evidence": "the reissue of Pharrell Williams’ Virginia Jellyfish ‘Triple Black’ trainer"
+        }
+      ],
+      "date_note": "The page itself shows 30 November 2026, the same date we stored."
+    }
+  ],
+  "rulings": [
+    {
+      "id": "a0bfdb622b28ed79",
+      "rule": "A list of someone's past advertising work for other brands, given as career background, does not count.",
+      "made_by": "Seif",
+      "made_after_scoring": true,
+      "recall_before": "18 of 27",
+      "removed": [
+        {
+          "brand": "Christian Louboutin",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin"
+        },
+        {
+          "brand": "Carolina Herrera",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera"
+        },
+        {
+          "brand": "BOSS Underwear",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera, BOSS Underwear and Mytheresa"
+        },
+        {
+          "brand": "Mytheresa",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera, BOSS Underwear and Mytheresa"
+        }
+      ]
+    }
+  ]
+}

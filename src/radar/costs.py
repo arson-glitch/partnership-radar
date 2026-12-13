@@ -25,9 +25,14 @@ def ensure_budget(db: sqlite3.Connection, stop_at: float = BUDGET_USD) -> None:
         raise BudgetExceeded(f"Stopped: ${total:.2f} spent in total, limit is ${stop_at:.2f}")
 
 
-def log_call(db: sqlite3.Connection, step: str, article_id: str, model: str, usage) -> float:
+def log_call(
+    db: sqlite3.Connection, step: str, article_id: str, model: str, usage, batch: bool = False
+) -> float:
+    """Record one call. Batch jobs cost half the list price."""
     price_in, price_out = PRICES[model]
     cost = (usage.input_tokens * price_in + usage.output_tokens * price_out) / 1_000_000
+    if batch:
+        cost /= 2
     db.execute(
         "INSERT INTO api_calls (step, article_id, model, input_tokens, output_tokens, cost_usd)"
         " VALUES (?, ?, ?, ?, ?, ?)",

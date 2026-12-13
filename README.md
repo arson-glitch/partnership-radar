@@ -9,8 +9,17 @@ to approve.
 > An independent prototype by Seif Omara. It is not affiliated with, endorsed by, or built for any
 > company named in it.
 
-**Status: in development.** Results will be added here once the first real run and the evaluation
-are done.
+**Status: in development.** The Notion digest and the weekly schedule are still being built.
+
+## How accurate is it?
+
+On 40 test articles, all 18 partnerships it kept were right, and it found 18 of the 23 in the
+answer key (78%). What it missed was mostly background detail rather than the main news. Reading
+an article costs about $0.0017.
+
+The answer key was **drafted by a stronger model and spot-checked by a person**, who checked 10 of
+the 40 articles and agreed with 9. The test is small, so these are early numbers. The
+[evaluation report](eval/REPORT.md) lists every miss and error, and what the numbers can't show.
 
 ## Where the information comes from
 
@@ -44,5 +53,6 @@ uv run radar check-sources    # re-check every source's robots.txt
 uv run radar ingest --days 28 # collect the last four weeks
 uv run radar extract          # read new articles with Claude (needs ANTHROPIC_API_KEY)
 uv run radar digest           # print this week's digest
+uv run radar evaluate         # score the extractor; needs no keys
 uv run pytest                 # run the tests
 ```
