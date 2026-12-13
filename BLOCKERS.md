@@ -40,3 +40,8 @@
 - **Claude Code saw the labels next to the extractor's answers** while checking the labelling run
   had worked. The labels, guide, sample and extractor must not be changed because of that; only
   the human check may change a label.
+- **Two people appear twice in Notion.** One outlet calls the CORTIS members "James" and "Martin",
+  another "CORTIS JAMES" and "CORTIS MARTIN". Matching single first names caused a false signal
+  before, so these stay separate. Mark the extra rows as "Wrong" in Notion.
+- **Renaming a row in Notion makes it come back.** Publishing recognises rows by their title, so a
+  renamed or deleted row is added again. Use the Review column instead.

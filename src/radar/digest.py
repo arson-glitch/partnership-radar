@@ -4,7 +4,7 @@ No model writes any of this text, so nothing can be invented at this stage.
 """
 
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -29,6 +29,7 @@ class Deal:
     type: str
     category: str
     stage: str
+    evidence: str
     date: str  # date of the earliest article, not necessarily the signing date
     agencies: set[str] = field(default_factory=set)
     sources: dict[str, str] = field(default_factory=dict)  # link -> publisher
@@ -75,7 +76,7 @@ def load_deals(db: sqlite3.Connection, start: datetime, end: datetime) -> list[D
         )
         if deal is None:
             deal = Deal(
-                *(row[k] for k in ("brand", "talent", "type", "category", "stage")),
+                *(row[k] for k in ("brand", "talent", "type", "category", "stage", "evidence")),
                 date=row["published_at"][:10],
             )
             deals.append(deal)
@@ -148,9 +149,23 @@ def separate_stories(deals: list[Deal]) -> int:
     return len(stories)
 
 
-def build(db: sqlite3.Connection, now: datetime, days: int = 7) -> str:
-    week = [d for d in load_deals(db, now - timedelta(days=days), now) if d.stage == "new"]
-    signals = find_signals(load_deals(db, now - timedelta(days=SIGNAL_DAYS), now))
+def build(
+    db: sqlite3.Connection,
+    now: datetime,
+    days: int = 7,
+    wrong: Sequence[tuple[str, str]] = (),
+) -> str:
+    """Write the digest, leaving out any (brand, talent) a person has marked as wrong."""
+
+    def deals_since(days_back: int) -> list[Deal]:
+        return [
+            d
+            for d in load_deals(db, now - timedelta(days=days_back), now)
+            if not any(same_brand(d.brand, b) and same_person(d.talent, t) for b, t in wrong)
+        ]
+
+    week = [d for d in deals_since(days) if d.stage == "new"]
+    signals = find_signals(deals_since(SIGNAL_DAYS))
     out = [
         f"# Partnership Radar: {days} days to {now:%d %B %Y}",
         "**Draft for human review.** Dates are when the press reported it.",

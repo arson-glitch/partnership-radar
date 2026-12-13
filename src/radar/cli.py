@@ -1,12 +1,13 @@
-"""Command line: check-sources, ingest, extract, digest, gold, evaluate."""
+"""Command line: check-sources, ingest, extract, digest, publish, gold, evaluate."""
 
 import argparse
 import json
 from datetime import UTC, datetime, timedelta
 
 import anthropic
+from notion_client import APIResponseError, Client
 
-from radar import apify_fetch, config, costs, db, digest, evaluate, extract, gold, robots
+from radar import apify_fetch, config, costs, db, digest, evaluate, extract, gold, notion, robots
 from radar.ingest import ingest
 
 
@@ -43,6 +44,15 @@ def run_extract(args: argparse.Namespace) -> None:
 def run_digest(args: argparse.Namespace) -> None:
     conn = db.connect(config.DB_FILE)
     print(digest.build(conn, datetime.now(UTC), days=args.days))
+
+
+def run_publish(args: argparse.Namespace) -> None:
+    client = Client(auth=config.secret("NOTION_TOKEN"))
+    parent = config.secret("NOTION_PARENT_PAGE_ID")
+    result = notion.publish(
+        db.connect(config.DB_FILE), client, parent, datetime.now(UTC), args.days
+    )
+    print(f"Partnerships: {result['partnerships']}\nDigest {result['digest']}")
 
 
 def run_gold(args: argparse.Namespace) -> None:
@@ -84,6 +94,9 @@ def main() -> None:
     digest_parser = commands.add_parser("digest", help="print the digest as Markdown")
     digest_parser.add_argument("--days", type=int, default=7)
     digest_parser.set_defaults(run=run_digest)
+    publish_parser = commands.add_parser("publish", help="put results and a draft digest in Notion")
+    publish_parser.add_argument("--days", type=int, default=7)
+    publish_parser.set_defaults(run=run_publish)
     gold_parser = commands.add_parser("gold", help="build the answer key for the evaluation")
     gold_parser.add_argument("action", choices=["sample", "label", "audit"])
     gold_parser.add_argument("--limit", type=int, default=20, help="articles to label this time")
@@ -98,5 +111,5 @@ def main() -> None:
     args = parser.parse_args()
     try:
         args.run(args)
-    except (apify_fetch.ApifyError, costs.BudgetExceeded) as error:
+    except (apify_fetch.ApifyError, costs.BudgetExceeded, APIResponseError) as error:
         raise SystemExit(str(error)) from error
