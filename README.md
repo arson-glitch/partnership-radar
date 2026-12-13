@@ -9,7 +9,7 @@ to approve.
 > An independent prototype by Seif Omara. It is not affiliated with, endorsed by, or built for any
 > company named in it.
 
-**Status: in development.** The Notion digest and the weekly schedule are still being built.
+**Status: in development.** The weekly schedule is still being built.
 
 ## How accurate is it?
 
@@ -37,10 +37,22 @@ In practice this means the radar will miss some announcements that only those ou
 a company that uses this commercially, the right way to close that gap is a licence or a paid news
 API, not a workaround.
 
+## What you see in Notion
+
+- **Partnerships:** one row for each brand and person, with the category, type, date first reported,
+  the sentence that supports it, and links to every source. Each row starts as "To review".
+- **Weekly digests:** one page a week, saved as a draft. It lists who is working with whom, then
+  prospecting signals, each with its sources.
+
+To set it up, create a Notion integration and an empty page, connect the integration to the page,
+and put the token and page ID in `.env`.
+
 ## What it does not do
 
 - It does not read Instagram or any other social network.
-- It does not send anything. The digest is saved as a draft and waits for a person.
+- It does not send anything. The digest is saved in Notion as a draft and waits for a person.
+- It does not overwrite people's edits. Publishing again adds new rows and refreshes only the stage
+  and sources of existing ones. A partnership marked "Wrong" is left out of later digests.
 
 ## Running it
 
@@ -53,6 +65,7 @@ uv run radar check-sources    # re-check every source's robots.txt
 uv run radar ingest --days 28 # collect the last four weeks
 uv run radar extract          # read new articles with Claude (needs ANTHROPIC_API_KEY)
 uv run radar digest           # print this week's digest
+uv run radar publish          # put the partnerships and a draft digest in Notion
 uv run radar evaluate         # score the extractor; needs no keys
 uv run pytest                 # run the tests
 ```
