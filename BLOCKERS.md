@@ -49,6 +49,7 @@
   with a redirect back to itself, which looks like a bot check. The rules can't be read, so the
   source is skipped until they can.
 - **Feed pages still fail now and then.** In the first n8n run, Grazia lost four pages and
-  Fashionotography two. Weekly runs collect 14 days so the next one can fill the gaps.
+  Fashionotography two. Runs cover one week, so articles on a failed page can be missed. The run's
+  summary names the source; running the workflow again the same day may fill the gap.
 - **The spending limit covers the life of the project, not each month.** Once Claude has cost $4.50
   in total, weekly runs stop with an error until `BUDGET_USD` is raised.

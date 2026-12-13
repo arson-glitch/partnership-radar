@@ -50,7 +50,7 @@ def health() -> dict:
 
 
 @app.post("/ingest", dependencies=[Depends(one_at_a_time)])
-def run_ingest(days: int = 14) -> dict:
+def run_ingest(days: int = 7) -> dict:
     token = key("APIFY_TOKEN")
     reports, result = ingest(
         db.connect(config.DB_FILE),

@@ -42,7 +42,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://radar:8000/ingest?days=14",
+        "url": "http://radar:8000/ingest?days=7",
         "options": {
           "timeout": 1200000
         }

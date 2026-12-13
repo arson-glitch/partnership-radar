@@ -3,8 +3,7 @@
 Every Monday at 08:00, n8n runs the radar and leaves a draft digest in Notion for a person to
 approve. It sends nothing to anyone.
 
-1. **Collect press articles** from the last 14 days. The extra week fills gaps from pages that
-   failed the time before. Articles already stored are skipped.
+1. **Collect press articles** from the last 7 days. Articles already stored are skipped.
 2. **At least half the sources working?** If not, the run stops with an error that names the
    failing sources, because a digest built from a few sources would be misleading.
 3. **Read articles with Claude.** Each run stops at $1.
