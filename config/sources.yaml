@@ -13,3 +13,10 @@ feeds:
   - {id: premium-beauty-news, name: Premium Beauty News, url: "https://www.premiumbeautynews.com/spip.php?page=backend&lang=en", max_pages: 1}
   - {id: sportspro, name: SportsPro, url: "https://www.sportspro.com/feed/", max_pages: 6}
   - {id: the-national, name: The National, url: "https://www.thenationalnews.com/arc/outboundfeeds/rss/category/lifestyle/?outputType=xml", max_pages: 1}
+  # Added 2026-12-13 for beauty and Gulf coverage.
+  - {id: moodie-davitt, name: The Moodie Davitt Report, url: "https://moodiedavittreport.com/feed/", max_pages: 40}
+  - {id: buro-me, name: BURO 24/7 Middle East, url: "https://buro247.me/feed/", max_pages: 6}
+  - {id: fashionotography, name: Fashionotography, url: "https://fashionotography.com/feed/", max_pages: 25}
+  - {id: now-smell-this, name: Now Smell This, url: "https://nstperfume.com/feed/", max_pages: 12}
+  - {id: coveteur, name: Coveteur, url: "https://coveteur.com/feeds/feed.rss", max_pages: 1}
+  - {id: black-beauty-hair, name: Black Beauty & Hair, url: "https://www.blackbeautyandhair.com/feed/", max_pages: 2}

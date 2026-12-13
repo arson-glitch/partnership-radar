@@ -26,7 +26,9 @@
   screened-out articles found no missed partnership. The evaluation will measure this properly.
 - **A false signal was caught by hand.** Loose name matching joined James of CORTIS, James Norton
   and Lauren James into one person. Matching people is now strict, with tests.
-- **Sabrina Carpenter x Dior is not in the results.** The only article collected was a round-up
-  headline saying she "joins the Dior family", with nothing about it in the text. Sonnet accepted
-  it in one run and not in the next. The outlets that covered it properly are off limits.
+- **Coverage depends on finding the right permitted sources.** The first 11 sources missed
+  Sabrina Carpenter x Dior and had little beauty news. Six sources added on 13 December brought
+  it in, along with Wu Lei x Burberry Beauty and Jisoo x Dior Backstage.
+- **Feed pages can fail silently.** Grazia once returned 88 articles instead of 138 and still
+  looked healthy. A page that fails in the middle is now reported as `partial`.
 - **Daily Front Row sometimes sends only a teaser**, so its round-ups can name no talent.

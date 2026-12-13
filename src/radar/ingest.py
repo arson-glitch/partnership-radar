@@ -79,6 +79,13 @@ def parse_feed(feed: Feed, xml: str) -> list[Article]:
     return articles
 
 
+def missing_pages(feed: Feed, pages: dict[str, str]) -> int:
+    """Pages that failed although a later page arrived. Missing pages at the end are normal."""
+    arrived = [url in pages for url in page_urls(feed)]
+    last = max((i for i, ok in enumerate(arrived) if ok), default=-1)
+    return arrived[: last + 1].count(False)
+
+
 def store(db: sqlite3.Connection, articles: list[Article]) -> int:
     before = db.total_changes
     db.executemany(
@@ -119,8 +126,14 @@ def ingest(
         window = [a for a in items.values() if a.published_at >= since.isoformat()]
         new = store(db, window)
         reached = oldest <= since.isoformat()
-        detail = f"{new} new" if reached else f"{new} new; feed only reaches back to {oldest[:10]}"
-        status = "ok" if reached else "partial"
+        gaps = missing_pages(feed, result.pages)
+        notes = [f"{new} new"]
+        if not reached:
+            notes.append(f"feed only reaches back to {oldest[:10]}")
+        if gaps:
+            notes.append(f"{gaps} page(s) failed in the middle; run again to fill the gap")
+        detail = "; ".join(notes)
+        status = "ok" if reached and not gaps else "partial"
         reports.append(SourceReport(feed.id, status, detail, len(window), oldest))
 
     db.executemany(
