@@ -1,7 +1,7 @@
 # How good is the extractor?
 
 **In short:** on 40 test articles, all 18 partnerships it kept were right, but it found only 18 of
-the 27 in the answer key. Most of what it missed was background detail, not the main news. The test
+the 23 in the answer key. Most of what it missed was background detail, not the main news. The test
 is small, so treat these as early numbers.
 
 ## Where the answer key came from
@@ -25,7 +25,7 @@ The checks are in [audit.json](audit.json) and the corrected key is in [gold.jso
 | Measure | Count | Score | Likely range (95%) |
 | --- | --- | --- | --- |
 | Precision: kept partnerships that are right | 18 of 18 | 100% | 82% to 100% |
-| Recall: real partnerships that were found | 18 of 27 | 67% | 48% to 81% |
+| Recall: real partnerships that were found | 18 of 23 | 78% | 58% to 90% |
 | Brand correct | 18 of 18 | 100% | 82% to 100% |
 | Talent correct | 18 of 18 | 100% | 82% to 100% |
 | Type correct | 17 of 18 | 94% | 74% to 99% |
@@ -45,16 +45,20 @@ date we stored, 30 November 2026.
 
 | Missed | Why it is a hard case |
 | --- | --- |
-| Max Knott with Christian Louboutin, Carolina Herrera, BOSS Underwear and Mytheresa | One sentence listing his "recent advertising work", in an article about Mango |
 | Rihanna, Dior J'adore | A 2024 role mentioned as background. Her new Lady Dior campaign was found |
 | Coco Gauff, New Balance | The article names Miu Miu and New Balance together. Only Miu Miu was kept |
 | Vicky Pattison, Just Eat | A joint promotion with DFS. Only DFS was kept |
 | Neil Perry, Qantas | A chef's menu for an airport lounge |
 | Yannick Alléno, Louis Vuitton | A chef's menu for an airport lounge |
 
-The four Max Knott entries are debatable: the extractor is told to leave out past work listed as
-background. They stay in the key because the human check did not cover them. Without them, recall
-would be 18 of 23 (78%).
+### A rule made after scoring
+
+The first score was 18 of 27 (67%). Four of the misses came from one sentence in an article about
+Mango, listing model Max Knott's "recent advertising work" for Christian Louboutin, Carolina
+Herrera, BOSS Underwear and Mytheresa. After seeing the score, the human reviewer ruled that a list
+of past work given as career background is not a partnership, so those four left the answer key.
+That raised recall to 18 of 23 (78%). The extractor had been told from the start to leave out such
+background, but the rule was still settled after the result was known.
 
 ## What it got wrong
 

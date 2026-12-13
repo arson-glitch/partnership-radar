@@ -63,5 +63,44 @@
       ],
       "date_note": "The page itself shows 30 November 2026, the same date we stored."
     }
+  ],
+  "rulings": [
+    {
+      "id": "a0bfdb622b28ed79",
+      "rule": "A list of someone's past advertising work for other brands, given as career background, does not count.",
+      "made_by": "Seif",
+      "made_after_scoring": true,
+      "recall_before": "18 of 27",
+      "removed": [
+        {
+          "brand": "Christian Louboutin",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin"
+        },
+        {
+          "brand": "Carolina Herrera",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera"
+        },
+        {
+          "brand": "BOSS Underwear",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera, BOSS Underwear and Mytheresa"
+        },
+        {
+          "brand": "Mytheresa",
+          "talent": "Max Knott",
+          "type": "campaign",
+          "category": "fashion",
+          "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera, BOSS Underwear and Mytheresa"
+        }
+      ]
+    }
   ]
 }

@@ -54,38 +54,10 @@
         "type": "campaign",
         "category": "fashion",
         "evidence": "Model Max Knott stars in Mango The Outerwear Edit"
-      },
-      {
-        "brand": "Christian Louboutin",
-        "talent": "Max Knott",
-        "type": "campaign",
-        "category": "fashion",
-        "evidence": "His recent advertising work includes projects for Christian Louboutin"
-      },
-      {
-        "brand": "Carolina Herrera",
-        "talent": "Max Knott",
-        "type": "campaign",
-        "category": "fashion",
-        "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera"
-      },
-      {
-        "brand": "BOSS Underwear",
-        "talent": "Max Knott",
-        "type": "campaign",
-        "category": "fashion",
-        "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera, BOSS Underwear and Mytheresa"
-      },
-      {
-        "brand": "Mytheresa",
-        "talent": "Max Knott",
-        "type": "campaign",
-        "category": "fashion",
-        "evidence": "His recent advertising work includes projects for Christian Louboutin, Carolina Herrera, BOSS Underwear and Mytheresa"
       }
     ],
-    "unsure": true,
-    "note": "The 'recent advertising work' may be past campaigns rather than current ones, and the unspecified 'fashion clients' list was excluded because the article does not say what role he had with them."
+    "unsure": false,
+    "note": "Corrected by a human ruling: a list of someone's past advertising work is not a partnership."
   },
   {
     "id": "2a768fb33132c9f9",

@@ -13,8 +13,8 @@ to approve.
 
 ## How accurate is it?
 
-On 40 test articles, all 18 partnerships it kept were right, and it found 18 of the 27 in the
-answer key (67%). What it missed was mostly background detail rather than the main news. Reading
+On 40 test articles, all 18 partnerships it kept were right, and it found 18 of the 23 in the
+answer key (78%). What it missed was mostly background detail rather than the main news. Reading
 an article costs about $0.0017.
 
 The answer key was **drafted by a stronger model and spot-checked by a person**, who checked 10 of

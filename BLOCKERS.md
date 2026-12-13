@@ -30,9 +30,9 @@
   headline saying she "joins the Dior family", with nothing about it in the text. Sonnet accepted
   it in one run and not in the next. The outlets that covered it properly are off limits.
 - **Daily Front Row sometimes sends only a teaser**, so its round-ups can name no talent.
-- **The answer key still has grey areas.** The labeller marked 13 of 40 articles as unsure. The
-  human check settled one: a partnership that is only hinted at doesn't count. Four labels from one
-  list of a model's past advertising work are still debatable; see `eval/REPORT.md`.
+- **The answer key had grey areas.** The labeller marked 13 of 40 articles as unsure. Seif settled
+  two rules: a partnership that is only hinted at doesn't count, and neither does a list of past
+  work. The second was made after scoring and moved recall from 67% to 78%; `eval/REPORT.md` says so.
 - **One date is disputed.** The human check marked the date of TheIndustry.fashion's November
   review as wrong, but the page shows the date we stored, 30 November 2026.
 - **Claude Code saw the labels next to the extractor's answers** while checking the labelling run
