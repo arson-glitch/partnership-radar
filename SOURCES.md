@@ -1,6 +1,6 @@
 # Sources: what is used, what was turned down, and why
 
-Checked on 12 December 2026 by reading each site's `robots.txt` and published terms. This is a
+Checked on 12 and 13 December 2026 by reading each site's `robots.txt` and published terms. This is a
 careful reading by a student, not legal advice.
 
 A source is left out if any of these is true:
@@ -18,6 +18,9 @@ MMSCENE, Daily Front Row, Grazia, Luxuo, TheIndustry.beauty, TheIndustry.fashion
 Cosmetics Business, Premium Beauty News, SportsPro, The National (UAE). Added on 13 December for
 beauty and Gulf coverage: The Moodie Davitt Report, BURO 24/7 Middle East, Fashionotography,
 Now Smell This, Coveteur, Black Beauty & Hair.
+
+Premium Beauty News has been skipped since 13 December because its `robots.txt` can no longer be
+read.
 
 No ban on automated collection was found in their terms. Several of them, including The National,
 TheIndustry and Premium Beauty News, limit use to personal or non-commercial purposes. This is a

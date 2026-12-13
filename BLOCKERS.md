@@ -1,55 +1,48 @@
-# Blockers and oddities
+# What went wrong, and what was done
 
-## Waiting on Seif
+A record of problems met while building this, kept so that nothing was worked around silently.
 
-- **Notion integration token and parent page**, needed for publishing the draft digest.
-- **n8n**: not installed. Docker runs through OrbStack, which was stopped when checked.
+## Sources
 
-## Found along the way
+- **Google News can't be used.** Its `robots.txt` disallows it. Seif chose to keep the rule and
+  accept narrower coverage. [SOURCES.md](SOURCES.md) has the full list.
+- **The first 11 sources weren't enough.** They missed Sabrina Carpenter x Dior and had little
+  beauty news. Six more permitted sources brought it in, along with Wu Lei x Burberry Beauty and
+  Jisoo x Dior Backstage.
+- **Feed pages can fail silently.** Grazia once returned 88 articles instead of 138 and still looked
+  healthy. A page that fails in the middle is now reported. A weekly run can still miss those
+  articles; running it again the same day may fill the gap.
+- **Some feeds are short.** Cosmetics Business holds only a few days of news, and Daily Front Row
+  sometimes sends only a teaser.
+- **Premium Beauty News is skipped since 13 December.** It answers requests for `robots.txt` with a
+  redirect back to itself, which looks like a bot check. Its rules can't be read, so it is left out.
+- **Apify's scraper asks for full account access.** It runs with limited permissions instead. It
+  also won't start without a proxy, so the standard one is used, without rotating addresses.
 
-- **Google News RSS can't be used.** Its `robots.txt` disallows it, which conflicts with the
-  brief's "respect robots.txt". Seif decided on 12 December to keep the rule and accept narrower
-  coverage. See [SOURCES.md](SOURCES.md).
-- **Coverage risk.** The best sources for these announcements are among those turned down. The
-  number of partnerships found in four weeks is unknown until the first live run.
-- **Two feeds are short.** Cosmetics Business and Premium Beauty News hold only a few days of
-  news, so a four-week run misses their older stories. They are reported as `partial`. Running
-  weekly narrows the gap but may not close it.
-- **Apify's scraper asks for full account access.** It is run with limited permissions instead,
-  which works.
-- **Apify's scraper needs a proxy to start.** The standard one is used without rotating addresses.
-- **The first full Claude run was not good enough.** Haiku alone read 856 articles for $0.20 and
-  kept 151 entries, many of them wrong: a handbag, company deals, a charity visit and decades-old
-  jobs. The quote check stops invented quotes, not bad judgement. Those results were discarded.
-- **Two steps work better.** Haiku now screens every article and Sonnet reads only the likely ones
-  (193 of 856). That run cost $1.46, about $0.0017 an article. A keyword search of the 663
-  screened-out articles found no missed partnership. The evaluation will measure this properly.
+## Reading the articles
+
+- **One cheap model wasn't good enough.** Claude Haiku alone kept 151 entries from 856 articles,
+  many of them wrong: a handbag, company deals, a charity visit, decades-old jobs. Checking quotes
+  stops invented ones, not bad judgement. Those results were thrown away. Haiku now only screens,
+  and Claude Sonnet reads the likely articles.
 - **A false signal was caught by hand.** Loose name matching joined James of CORTIS, James Norton
   and Lauren James into one person. Matching people is now strict, with tests.
-- **Coverage depends on finding the right permitted sources.** The first 11 sources missed
-  Sabrina Carpenter x Dior and had little beauty news. Six sources added on 13 December brought
-  it in, along with Wu Lei x Burberry Beauty and Jisoo x Dior Backstage.
-- **Feed pages can fail silently.** Grazia once returned 88 articles instead of 138 and still
-  looked healthy. A page that fails in the middle is now reported as `partial`.
-- **Daily Front Row sometimes sends only a teaser**, so its round-ups can name no talent.
-- **The answer key had grey areas.** The labeller marked 13 of 40 articles as unsure. Seif settled
-  two rules: a partnership that is only hinted at doesn't count, and neither does a list of past
-  work. The second was made after scoring and moved recall from 67% to 78%; `eval/REPORT.md` says so.
-- **One date is disputed.** The human check marked the date of TheIndustry.fashion's November
-  review as wrong, but the page shows the date we stored, 30 November 2026.
-- **Claude Code saw the labels next to the extractor's answers** while checking the labelling run
-  had worked. The labels, guide, sample and extractor must not be changed because of that; only
-  the human check may change a label.
-- **Two people appear twice in Notion.** One outlet calls the CORTIS members "James" and "Martin",
-  another "CORTIS JAMES" and "CORTIS MARTIN". Matching single first names caused a false signal
-  before, so these stay separate. Mark the extra rows as "Wrong" in Notion.
-- **Renaming a row in Notion makes it come back.** Publishing recognises rows by their title, so a
-  renamed or deleted row is added again. Use the Review column instead.
-- **Premium Beauty News is skipped since 13 December.** It now answers requests for `robots.txt`
-  with a redirect back to itself, which looks like a bot check. The rules can't be read, so the
-  source is skipped until they can.
-- **Feed pages still fail now and then.** In the first n8n run, Grazia lost four pages and
-  Fashionotography two. Runs cover one week, so articles on a failed page can be missed. The run's
-  summary names the source; running the workflow again the same day may fill the gap.
-- **The spending limit covers the life of the project, not each month.** Once Claude has cost $4.50
-  in total, weekly runs stop with an error until `BUDGET_USD` is raised.
+- **Two people appear twice as a result.** One outlet writes "James" and "Martin", another "CORTIS
+  JAMES" and "CORTIS MARTIN". A repeated row is safer than joining two different people.
+
+## Measuring accuracy
+
+- **The answer key had grey areas.** The model that drafted it was unsure about 13 of 40 articles.
+  Seif settled two rules: a partnership that is only hinted at doesn't count, and neither does a
+  list of past work. The second was made after scoring and raised recall from 67% to 78%.
+- **Claude Code, used to build this, saw the labels beside the extractor's answers** while checking
+  that labelling had worked. Since then, only the human check has changed a label.
+- **One date is disputed.** The human check marked a date as wrong, but the page shows the date that
+  was stored.
+
+## Running it
+
+- **Renaming or deleting a row in Notion brings it back,** because rows are recognised by title. Use
+  the Review column instead.
+- **The spending limit covers the whole project, not each month.** Once Claude has cost $4.50 in
+  total, runs stop with an error until `BUDGET_USD` is raised.
