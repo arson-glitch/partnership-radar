@@ -9,7 +9,7 @@ to approve.
 > An independent prototype by Seif Omara. It is not affiliated with, endorsed by, or built for any
 > company named in it.
 
-**Status: in development.** The weekly schedule is still being built.
+**Status: working prototype.**
 
 ## How accurate is it?
 
@@ -46,6 +46,11 @@ API, not a workaround.
 
 To set it up, create a Notion integration and an empty page, connect the integration to the page,
 and put the token and page ID in `.env`.
+
+## The weekly schedule
+
+[n8n](https://n8n.io) runs the whole process every Monday and stops with a clear error if a step
+fails or too few sources respond. The workflow and its setup steps are in [n8n/](n8n/README.md).
 
 ## What it does not do
 

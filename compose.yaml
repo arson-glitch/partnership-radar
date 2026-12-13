@@ -1,0 +1,31 @@
+# Starts n8n and the radar service together: docker compose up -d
+name: partnership-radar
+services:
+  radar:
+    build: .
+    env_file: .env # only this container sees the keys; n8n never does
+    volumes:
+      - ./data:/app/data
+    # No "ports" on purpose: the service has no login, so only n8n can reach it.
+    healthcheck:
+      test: ["CMD", "uv", "run", "--no-sync", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 6
+    restart: unless-stopped
+  n8n:
+    image: n8nio/n8n:3.5.6
+    ports:
+      - "127.0.0.1:5678:5678" # this computer only
+    environment:
+      GENERIC_TIMEZONE: ${TIMEZONE:-Europe/Madrid}
+      TZ: ${TIMEZONE:-Europe/Madrid}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+    depends_on:
+      radar:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  n8n_data:
