@@ -8,4 +8,6 @@ __pycache__/
 .ruff_cache/
 data/*.db
 data/raw/
+data/audit.html
+data/gold-batch.txt
 .DS_Store

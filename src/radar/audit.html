@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label check</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 24px;
+         color: #1d1d1f; background: #fff; }
+  section { border-top: 1px solid #ccc; padding: 16px 0 32px; }
+  h2 { font-size: 20px; margin-bottom: 4px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .text { white-space: pre-wrap; max-height: 560px; overflow: auto; background: #f6f6f7;
+          padding: 16px; }
+  blockquote { margin: 4px 0 12px; padding-left: 12px; border-left: 3px solid #bbb; color: #444; }
+  fieldset { border: 0; padding: 0; margin: 16px 0; }
+  legend { font-weight: 600; }
+  label { display: block; margin: 4px 0; }
+  textarea { width: 100%; font: inherit; box-sizing: border-box; }
+  .unsure { background: #fff4d6; padding: 8px 12px; }
+  button { font: inherit; padding: 10px 18px; }
+  @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
+</style>
+<h1>Check these labels</h1>
+<p>Read the text on the left and decide whether the labels on the right are right and complete.
+Judge only from the text. A partnership means a brand gave a named person a public role. Wearing a
+brand or attending its event does not count. When you finish, press the button at the bottom and
+paste the result into the chat.</p>
+<!-- CARDS -->
+<button type="button" id="copy">Copy my answers</button>
+<p id="status" role="status"></p>
+<textarea id="out" rows="12" readonly aria-label="Your answers"></textarea>
+<script>
+  document.getElementById("copy").onclick = async () => {
+    const lines = [], missing = [];
+    document.querySelectorAll("section").forEach((s, i) => {
+      const pick = (k) => s.querySelector(`input[name=${k}${i + 1}]:checked`)?.value;
+      if (!pick("v") || !pick("d")) missing.push(i + 1);
+      const note = s.querySelector("textarea").value.trim().replace(/\s+/g, " ");
+      lines.push(`${i + 1} | ${s.dataset.id} | labels: ${pick("v") ?? "-"} | date: ${pick("d") ?? "-"} | ${note}`);
+    });
+    const out = document.getElementById("out");
+    out.value = lines.join("\n");
+    let message = "Copied. Paste it into the chat.";
+    try { await navigator.clipboard.writeText(out.value); }
+    catch { out.select(); message = "Press Cmd+C to copy the selected text."; }
+    if (missing.length) message += ` Not fully answered: ${missing.join(", ")}.`;
+    document.getElementById("status").textContent = message;
+  };
+</script>
+</html>

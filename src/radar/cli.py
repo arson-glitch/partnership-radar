@@ -1,11 +1,12 @@
-"""Command line: check-sources, ingest, extract, digest."""
+"""Command line: check-sources, ingest, extract, digest, gold."""
 
 import argparse
+import json
 from datetime import UTC, datetime, timedelta
 
 import anthropic
 
-from radar import apify_fetch, config, costs, db, digest, extract, robots
+from radar import apify_fetch, config, costs, db, digest, extract, gold, robots
 from radar.ingest import ingest
 
 
@@ -44,6 +45,22 @@ def run_digest(args: argparse.Namespace) -> None:
     print(digest.build(conn, datetime.now(UTC), days=args.days))
 
 
+def run_gold(args: argparse.Namespace) -> None:
+    conn = db.connect(config.DB_FILE)
+    if args.action == "sample":
+        if gold.SAMPLE_FILE.exists():
+            raise SystemExit(f"{gold.SAMPLE_FILE} already exists; delete it to choose again")
+        gold.SAMPLE_FILE.write_text(json.dumps(gold.choose_sample(conn), indent=2) + "\n")
+    elif args.action == "label":
+        client = anthropic.Anthropic(api_key=config.secret("ANTHROPIC_API_KEY"))
+        print("Problems:", gold.label(conn, client, args.limit) or "none")
+        print(f"Claude spend so far: ${costs.spent(conn):.4f}")
+    else:
+        sheet = gold.audit_sheet(conn, json.loads(gold.GOLD_FILE.read_text()))
+        gold.AUDIT_FILE.write_text(sheet)
+        print(f"Open {gold.AUDIT_FILE}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="radar", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -59,6 +76,10 @@ def main() -> None:
     digest_parser = commands.add_parser("digest", help="print the digest as Markdown")
     digest_parser.add_argument("--days", type=int, default=7)
     digest_parser.set_defaults(run=run_digest)
+    gold_parser = commands.add_parser("gold", help="build the answer key for the evaluation")
+    gold_parser.add_argument("action", choices=["sample", "label", "audit"])
+    gold_parser.add_argument("--limit", type=int, default=20, help="articles to label this time")
+    gold_parser.set_defaults(run=run_gold)
     args = parser.parse_args()
     try:
         args.run(args)
