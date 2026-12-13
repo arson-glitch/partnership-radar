@@ -1,9 +1,11 @@
-"""Command line: `radar check-sources` and `radar ingest --days 28`."""
+"""Command line: check-sources, ingest, extract, digest."""
 
 import argparse
 from datetime import UTC, datetime, timedelta
 
-from radar import apify_fetch, config, db, robots
+import anthropic
+
+from radar import apify_fetch, config, costs, db, digest, extract, robots
 from radar.ingest import ingest
 
 
@@ -30,6 +32,18 @@ def run_ingest(args: argparse.Namespace) -> None:
         print(f"Apify run {result.run_id}, cost {cost}")
 
 
+def run_extract(args: argparse.Namespace) -> None:
+    conn = db.connect(config.DB_FILE)
+    client = anthropic.Anthropic(api_key=config.secret("ANTHROPIC_API_KEY"))
+    print(extract.extract_pending(conn, client, args.max_usd))
+    print(f"Claude spend so far: ${costs.spent(conn):.4f}")
+
+
+def run_digest(args: argparse.Namespace) -> None:
+    conn = db.connect(config.DB_FILE)
+    print(digest.build(conn, datetime.now(UTC), days=args.days))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="radar", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -39,8 +53,14 @@ def main() -> None:
     ingest_parser = commands.add_parser("ingest", help="collect recent articles through Apify")
     ingest_parser.add_argument("--days", type=int, default=7)
     ingest_parser.set_defaults(run=run_ingest)
+    extract_parser = commands.add_parser("extract", help="read new articles with Claude")
+    extract_parser.add_argument("--max-usd", type=float, default=1.0, help="stop this run here")
+    extract_parser.set_defaults(run=run_extract)
+    digest_parser = commands.add_parser("digest", help="print the digest as Markdown")
+    digest_parser.add_argument("--days", type=int, default=7)
+    digest_parser.set_defaults(run=run_digest)
     args = parser.parse_args()
     try:
         args.run(args)
-    except apify_fetch.ApifyError as error:
+    except (apify_fetch.ApifyError, costs.BudgetExceeded) as error:
         raise SystemExit(str(error)) from error

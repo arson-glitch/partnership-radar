@@ -2,7 +2,6 @@
 
 ## Waiting on Seif
 
-- **Claude API key** (`ANTHROPIC_API_KEY`), needed for extraction and for drafting gold labels.
 - **Notion integration token and parent page**, needed for publishing the draft digest.
 - **n8n**: not installed. Docker runs through OrbStack, which was stopped when checked.
 
@@ -19,3 +18,15 @@
 - **Apify's scraper asks for full account access.** It is run with limited permissions instead,
   which works.
 - **Apify's scraper needs a proxy to start.** The standard one is used without rotating addresses.
+- **The first full Claude run was not good enough.** Haiku alone read 856 articles for $0.20 and
+  kept 151 entries, many of them wrong: a handbag, company deals, a charity visit and decades-old
+  jobs. The quote check stops invented quotes, not bad judgement. Those results were discarded.
+- **Two steps work better.** Haiku now screens every article and Sonnet reads only the likely ones
+  (193 of 856). That run cost $1.46, about $0.0017 an article. A keyword search of the 663
+  screened-out articles found no missed partnership. The evaluation will measure this properly.
+- **A false signal was caught by hand.** Loose name matching joined James of CORTIS, James Norton
+  and Lauren James into one person. Matching people is now strict, with tests.
+- **Sabrina Carpenter x Dior is not in the results.** The only article collected was a round-up
+  headline saying she "joins the Dior family", with nothing about it in the text. Sonnet accepted
+  it in one run and not in the next. The outlets that covered it properly are off limits.
+- **Daily Front Row sometimes sends only a teaser**, so its round-ups can name no talent.
