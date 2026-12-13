@@ -4,6 +4,7 @@ No model writes any of this text, so nothing can be invented at this stage.
 """
 
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -33,9 +34,23 @@ class Deal:
     sources: dict[str, str] = field(default_factory=dict)  # link -> publisher
 
 
-def same_name(a: str, b: str) -> bool:
-    """True for 'Hyunjin' and "Stray Kids' Hyunjin", or 'Dior' and 'Dior Beauty'."""
+def same_brand(a: str, b: str) -> bool:
+    """True for 'Dior' and 'Dior Beauty', or 'Saint Laurent' and 'Yves Saint Laurent'."""
     return fuzz.token_set_ratio(normalise(a), normalise(b)) >= 92
+
+
+def same_person(a: str, b: str) -> bool:
+    """Strict on purpose: joining two people called James would invent a claim.
+
+    Small spelling differences match. A shorter name matches a longer one only if it has at
+    least two words, so 'Joan Collins' matches 'Dame Joan Collins' but 'James' never matches
+    'James Norton'.
+    """
+    a, b = normalise(a), normalise(b)
+    if fuzz.ratio(a, b) >= 94:
+        return True
+    words_a, words_b = set(a.split()), set(b.split())
+    return min(len(words_a), len(words_b)) >= 2 and (words_a <= words_b or words_b <= words_a)
 
 
 def load_deals(db: sqlite3.Connection, start: datetime, end: datetime) -> list[Deal]:
@@ -53,8 +68,8 @@ def load_deals(db: sqlite3.Connection, start: datetime, end: datetime) -> list[D
                 d
                 for d in deals
                 if (d.stage == "ending") == ending
-                and same_name(d.brand, row["brand"])
-                and same_name(d.talent, row["talent"])
+                and same_brand(d.brand, row["brand"])
+                and same_person(d.talent, row["talent"])
             ),
             None,
         )
@@ -86,19 +101,20 @@ def find_signals(deals: list[Deal]) -> list[str]:
     ]
     active = [d for d in deals if d.stage != "ending"]
     launches = [d for d in active if d.stage == "new"]
-    for group in clusters([(d.brand, d) for d in launches]):
+    for group in clusters([(d.brand, d) for d in launches], same_brand):
         names = ", ".join(d.talent for _, d in group)
         signals.append(
             f"**{group[0][0]}** is investing in talent: new partnerships with {names} in "
             f"{SIGNAL_DAYS} days. {links([d for _, d in group])}"
         )
-    for group in clusters([(d.talent, d) for d in active]):
+    for group in clusters([(d.talent, d) for d in active], same_person):
         names = ", ".join(d.brand for _, d in group)
         signals.append(
             f"**{group[0][0]}** is in demand: linked to {names} in the press in {SIGNAL_DAYS} "
             f"days. {links([d for _, d in group])}"
         )
-    for group in clusters([(agency, d) for d in active for agency in sorted(d.agencies)]):
+    by_agency = [(agency, d) for d in active for agency in sorted(d.agencies)]
+    for group in clusters(by_agency, same_brand):
         signals.append(
             f"**{group[0][0]}** is credited on several partnerships in {SIGNAL_DAYS} days. "
             f"{links([d for _, d in group])}"
@@ -106,23 +122,30 @@ def find_signals(deals: list[Deal]) -> list[str]:
     return signals
 
 
-def clusters(named: list[tuple[str, Deal]]) -> list[list[tuple[str, Deal]]]:
-    """Group by similar name, keeping groups of 2+ deals reported by 2+ separate articles.
-
-    One campaign with a large cast is one event, so a single article is not a pattern.
-    """
+def clusters(
+    named: list[tuple[str, Deal]], same: Callable[[str, str], bool]
+) -> list[list[tuple[str, Deal]]]:
+    """Group deals by name, keeping only groups that cover two or more separate stories."""
     groups: list[list[tuple[str, Deal]]] = []
     for name, deal in named:
-        home = next((g for g in groups if same_name(g[0][0], name)), None)
+        home = next((g for g in groups if same(g[0][0], name)), None)
         if home is None:
             groups.append([(name, deal)])
         else:
             home.append((name, deal))
-    return [
-        g
-        for g in groups
-        if len({id(d) for _, d in g}) > 1 and len({min(d.sources) for _, d in g}) > 1
-    ]
+    return [g for g in groups if separate_stories([d for _, d in g]) > 1]
+
+
+def separate_stories(deals: list[Deal]) -> int:
+    """Deals that share an article are one story: a campaign with a large cast is one event."""
+    stories: list[set[str]] = []
+    for deal in deals:
+        links_here = set(deal.sources)
+        for story in [s for s in stories if s & links_here]:
+            links_here |= story
+            stories.remove(story)
+        stories.append(links_here)
+    return len(stories)
 
 
 def build(db: sqlite3.Connection, now: datetime, days: int = 7) -> str:

@@ -19,10 +19,10 @@ def spent(db: sqlite3.Connection) -> float:
     return db.execute("SELECT COALESCE(SUM(cost_usd), 0) FROM api_calls").fetchone()[0]
 
 
-def ensure_budget(db: sqlite3.Connection) -> None:
+def ensure_budget(db: sqlite3.Connection, stop_at: float = BUDGET_USD) -> None:
     total = spent(db)
-    if total >= BUDGET_USD:
-        raise BudgetExceeded(f"${total:.2f} spent, limit is ${BUDGET_USD:.2f}")
+    if total >= stop_at:
+        raise BudgetExceeded(f"Stopped: ${total:.2f} spent in total, limit is ${stop_at:.2f}")
 
 
 def log_call(db: sqlite3.Connection, step: str, article_id: str, model: str, usage) -> float:

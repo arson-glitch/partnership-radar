@@ -32,10 +32,10 @@ def run_ingest(args: argparse.Namespace) -> None:
         print(f"Apify run {result.run_id}, cost {cost}")
 
 
-def run_extract(_: argparse.Namespace) -> None:
+def run_extract(args: argparse.Namespace) -> None:
     conn = db.connect(config.DB_FILE)
     client = anthropic.Anthropic(api_key=config.secret("ANTHROPIC_API_KEY"))
-    print(extract.extract_pending(conn, client))
+    print(extract.extract_pending(conn, client, args.max_usd))
     print(f"Claude spend so far: ${costs.spent(conn):.4f}")
 
 
@@ -53,14 +53,14 @@ def main() -> None:
     ingest_parser = commands.add_parser("ingest", help="collect recent articles through Apify")
     ingest_parser.add_argument("--days", type=int, default=7)
     ingest_parser.set_defaults(run=run_ingest)
-    commands.add_parser("extract", help="read new articles with Claude").set_defaults(
-        run=run_extract
-    )
+    extract_parser = commands.add_parser("extract", help="read new articles with Claude")
+    extract_parser.add_argument("--max-usd", type=float, default=1.0, help="stop this run here")
+    extract_parser.set_defaults(run=run_extract)
     digest_parser = commands.add_parser("digest", help="print the digest as Markdown")
     digest_parser.add_argument("--days", type=int, default=7)
     digest_parser.set_defaults(run=run_digest)
     args = parser.parse_args()
     try:
         args.run(args)
-    except apify_fetch.ApifyError as error:
+    except (apify_fetch.ApifyError, costs.BudgetExceeded) as error:
         raise SystemExit(str(error)) from error

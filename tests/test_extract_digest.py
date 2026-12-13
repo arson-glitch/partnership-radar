@@ -5,8 +5,8 @@ import pytest
 
 from radar import costs
 from radar.db import connect
-from radar.digest import build, find_signals, load_deals
-from radar.extract import Extraction, Partnership, extract_pending, rejection
+from radar.digest import build, find_signals, load_deals, same_person
+from radar.extract import Extraction, Partnership, Screen, extract_pending, rejection
 
 NOW = datetime(2026, 12, 12, tzinfo=UTC)
 TEXT = "Maison Éxample names Jane Doe as its new global ambassador."
@@ -43,13 +43,18 @@ def add_mention(db, n, item, date="2026-12-10", rejected=None):
     )
 
 
-def fake_client(*items, stop="end_turn"):
-    response = SimpleNamespace(
-        usage=SimpleNamespace(input_tokens=1_000_000, output_tokens=100_000),
-        stop_reason=stop,
-        parsed_output=Extraction(partnerships=list(items)),
-    )
-    return SimpleNamespace(messages=SimpleNamespace(parse=lambda **_: response))
+def fake_client(*items, stop="end_turn", maybe=True):
+    def parse(output_format, **_):
+        screening = output_format is Screen
+        return SimpleNamespace(
+            usage=SimpleNamespace(input_tokens=100_000, output_tokens=0),
+            stop_reason="end_turn" if screening else stop,
+            parsed_output=Screen(maybe=maybe)
+            if screening
+            else Extraction(partnerships=list(items)),
+        )
+
+    return SimpleNamespace(messages=SimpleNamespace(parse=parse))
 
 
 def test_supported_claim_passes_and_ignores_accents():
@@ -79,8 +84,8 @@ def test_rejected_claims_never_reach_the_digest_and_cost_is_logged():
     counts = extract_pending(db, fake_client(claim(), claim(brand="Invented")))
     assert (counts["kept"], counts["rejected"]) == (1, 1)
     assert "Invented" not in build(db, NOW)
-    assert costs.spent(db) == pytest.approx(0.15)
-    assert extract_pending(db, fake_client())["articles"] == 0
+    assert costs.spent(db) == pytest.approx(0.01 + 0.20)  # Haiku screen, then Sonnet
+    assert extract_pending(db, fake_client())["read"] == 0
 
 
 def test_cut_off_answer_is_marked_failed_and_retried():
@@ -138,5 +143,56 @@ def test_one_campaign_with_a_large_cast_is_not_a_signal():
     db.execute(
         "INSERT INTO mentions (article_id, brand, talent, type, category, stage, evidence)"
         " SELECT article_id, brand, 'John Roe', type, category, stage, evidence FROM mentions"
+    )
+    assert find_signals(load_deals(db, datetime(2026, 11, 14, tzinfo=UTC), NOW)) == []
+
+
+def test_screened_out_articles_are_not_read_by_the_expensive_model():
+    db = connect(":memory:")
+    add_article(db, 1)
+    assert extract_pending(db, fake_client(claim(), maybe=False))["read"] == 0
+    assert costs.spent(db) == pytest.approx(0.01)
+
+
+def test_a_failed_screen_still_gets_read():
+    db = connect(":memory:")
+    add_article(db, 1)
+    client = fake_client(claim())
+    real = client.messages.parse
+    client.messages.parse = lambda output_format, **k: (
+        (_ for _ in ()).throw(ValueError()) if output_format is Screen else real(output_format)
+    )
+    assert extract_pending(db, client)["kept"] == 1
+
+
+def test_a_single_run_can_be_capped():
+    db = connect(":memory:")
+    add_article(db, 1)
+    with pytest.raises(costs.BudgetExceeded):
+        extract_pending(db, fake_client(claim()), max_usd=0.005)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "same"),
+    [
+        ("James", "James Norton", False),
+        ("James Norton", "Lauren James", False),
+        ("Joan Collins", "Dame Joan Collins", True),
+        ("Lucas Pinheiro Braathen", "Lucas Pinheiro Braathan", True),
+        ("Rosé", "ROSE", True),
+    ],
+)
+def test_different_people_are_never_joined(a, b, same):
+    assert same_person(a, b) is same
+
+
+def test_one_campaign_covered_by_two_papers_is_still_one_story():
+    db = connect(":memory:")
+    add_mention(db, 1, claim())
+    add_mention(db, 2, claim())
+    db.execute(
+        "INSERT INTO mentions (article_id, brand, talent, type, category, stage, evidence)"
+        " SELECT article_id, brand, 'John Roe', type, category, stage, evidence FROM mentions"
+        " WHERE article_id = 'a1'"
     )
     assert find_signals(load_deals(db, datetime(2026, 11, 14, tzinfo=UTC), NOW)) == []
