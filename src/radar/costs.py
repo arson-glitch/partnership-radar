@@ -3,7 +3,11 @@
 import sqlite3
 
 # US dollars per million tokens (input, output), list prices checked 2026-12-12.
-PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-opus-5-5": (4.00, 20.00)}
+PRICES = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00),
+}
 BUDGET_USD = 4.50  # below the 5 euro ceiling for the whole build
 
 

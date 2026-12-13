@@ -4,7 +4,6 @@ No model writes any of this text, so nothing can be invented at this stage.
 """
 
 import sqlite3
-from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -86,33 +85,44 @@ def find_signals(deals: list[Deal]) -> list[str]:
         if d.stage == "ending"
     ]
     active = [d for d in deals if d.stage != "ending"]
-    by_brand, by_talent, by_agency = defaultdict(list), defaultdict(list), defaultdict(list)
-    for d in active:
-        by_brand[normalise(d.brand)].append(d)
-        by_talent[normalise(d.talent)].append(d)
-        for agency in d.agencies:
-            by_agency[normalise(agency)].append((agency, d))
-    for group in by_brand.values():
-        if len(group) > 1:
-            names = ", ".join(d.talent for d in group)
-            signals.append(
-                f"**{group[0].brand}** is active with talent: {len(group)} partnerships in the "
-                f"press in {SIGNAL_DAYS} days ({names}). {links(group)}"
-            )
-    for group in by_talent.values():
-        if len(group) > 1:
-            names = ", ".join(d.brand for d in group)
-            signals.append(
-                f"**{group[0].talent}** is in demand: linked to {len(group)} brands in "
-                f"{SIGNAL_DAYS} days ({names}). {links(group)}"
-            )
-    for group in by_agency.values():
-        if len(group) > 1:
-            signals.append(
-                f"**{group[0][0]}** is credited on {len(group)} partnerships in {SIGNAL_DAYS} "
-                f"days. {links([d for _, d in group])}"
-            )
+    launches = [d for d in active if d.stage == "new"]
+    for group in clusters([(d.brand, d) for d in launches]):
+        names = ", ".join(d.talent for _, d in group)
+        signals.append(
+            f"**{group[0][0]}** is investing in talent: new partnerships with {names} in "
+            f"{SIGNAL_DAYS} days. {links([d for _, d in group])}"
+        )
+    for group in clusters([(d.talent, d) for d in active]):
+        names = ", ".join(d.brand for _, d in group)
+        signals.append(
+            f"**{group[0][0]}** is in demand: linked to {names} in the press in {SIGNAL_DAYS} "
+            f"days. {links([d for _, d in group])}"
+        )
+    for group in clusters([(agency, d) for d in active for agency in sorted(d.agencies)]):
+        signals.append(
+            f"**{group[0][0]}** is credited on several partnerships in {SIGNAL_DAYS} days. "
+            f"{links([d for _, d in group])}"
+        )
     return signals
+
+
+def clusters(named: list[tuple[str, Deal]]) -> list[list[tuple[str, Deal]]]:
+    """Group by similar name, keeping groups of 2+ deals reported by 2+ separate articles.
+
+    One campaign with a large cast is one event, so a single article is not a pattern.
+    """
+    groups: list[list[tuple[str, Deal]]] = []
+    for name, deal in named:
+        home = next((g for g in groups if same_name(g[0][0], name)), None)
+        if home is None:
+            groups.append([(name, deal)])
+        else:
+            home.append((name, deal))
+    return [
+        g
+        for g in groups
+        if len({id(d) for _, d in g}) > 1 and len({min(d.sources) for _, d in g}) > 1
+    ]
 
 
 def build(db: sqlite3.Connection, now: datetime, days: int = 7) -> str:
