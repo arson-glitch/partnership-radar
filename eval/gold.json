@@ -348,17 +348,9 @@
     "url": "https://www.theindustry.fashion/headline-highlights-from-mulberry-john-lewis-superdry-and-more/",
     "date": "2026-11-30",
     "labelled_by": "claude-opus-5-5",
-    "partnerships": [
-      {
-        "brand": "Adidas",
-        "talent": "Pharrell Williams",
-        "type": "collaboration",
-        "category": "fashion",
-        "evidence": "the reissue of Pharrell Williams’ Virginia Jellyfish ‘Triple Black’ trainer"
-      }
-    ],
-    "unsure": true,
-    "note": "The article only implies that Pharrell Williams' trainer is an Adidas collaboration through its Birmingham outlet story, without stating the partnership outright."
+    "partnerships": [],
+    "unsure": false,
+    "note": "Corrected by the human check: the article only hints at a partnership."
   },
   {
     "id": "e7a9e5b266e6c042",

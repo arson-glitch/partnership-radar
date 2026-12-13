@@ -1,4 +1,4 @@
-"""Command line: check-sources, ingest, extract, digest, gold."""
+"""Command line: check-sources, ingest, extract, digest, gold, evaluate."""
 
 import argparse
 import json
@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import anthropic
 
-from radar import apify_fetch, config, costs, db, digest, extract, gold, robots
+from radar import apify_fetch, config, costs, db, digest, evaluate, extract, gold, robots
 from radar.ingest import ingest
 
 
@@ -61,6 +61,14 @@ def run_gold(args: argparse.Namespace) -> None:
         print(f"Open {gold.AUDIT_FILE}")
 
 
+def run_evaluate(args: argparse.Namespace) -> None:
+    if args.refresh:
+        ids = [g["id"] for g in json.loads(gold.GOLD_FILE.read_text())]
+        found = evaluate.export_predictions(db.connect(config.DB_FILE), ids)
+        evaluate.PREDICTIONS_FILE.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n")
+    print(evaluate.results_table())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="radar", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -80,6 +88,13 @@ def main() -> None:
     gold_parser.add_argument("action", choices=["sample", "label", "audit"])
     gold_parser.add_argument("--limit", type=int, default=20, help="articles to label this time")
     gold_parser.set_defaults(run=run_gold)
+    evaluate_parser = commands.add_parser("evaluate", help="score the extractor")
+    evaluate_parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="first copy the extractor's answers from the database",
+    )
+    evaluate_parser.set_defaults(run=run_evaluate)
     args = parser.parse_args()
     try:
         args.run(args)
