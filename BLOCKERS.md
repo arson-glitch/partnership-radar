@@ -30,3 +30,9 @@
   headline saying she "joins the Dior family", with nothing about it in the text. Sonnet accepted
   it in one run and not in the next. The outlets that covered it properly are off limits.
 - **Daily Front Row sometimes sends only a teaser**, so its round-ups can name no talent.
+- **The answer key has grey areas.** The labeller marked 13 of 40 articles as unsure, mostly past
+  campaigns listed as background and chefs or artists doing one-off work. The human check settles
+  the rule for these before anything is scored.
+- **Claude Code saw the labels next to the extractor's answers** while checking the labelling run
+  had worked. The labels, guide, sample and extractor must not be changed because of that; only
+  the human check may change a label.
